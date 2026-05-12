@@ -12,8 +12,12 @@ class ItineraryCreate(SQLModel):
     days: List[DayPlan]
 
 
-class ItineraryRead(SQLModel):
-    id: Optional[int] = None
-    trip_id: int
+class ItineraryDayRead(SQLModel):
     day: int
-    activities: str
+    activities: List[str]
+
+
+class ItineraryResponse(SQLModel):
+    trip_id: int
+    itinerary: List[ItineraryDayRead]
+    message: str
