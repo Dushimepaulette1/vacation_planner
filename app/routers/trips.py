@@ -15,7 +15,7 @@ def create_trip(trip_data: TripCreate, db: Session = Depends(get_db), current_us
     db.add(trip)
     db.commit()
     db.refresh(trip)
-    return trip
+    return TripRead(**trip.model_dump(), message="Trip created successfully")
 
 
 @router.get("/", response_model=list[TripRead])

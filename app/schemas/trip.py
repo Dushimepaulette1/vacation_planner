@@ -16,6 +16,7 @@ class TripRead(SQLModel):
     budget: float
     trip_style: str
     user_id: int
+    message: Optional[str] = None
 
 
 class TripUpdate(SQLModel):
