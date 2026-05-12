@@ -20,7 +20,6 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 
 def send_welcome_email(email: str, username: str):
-    # In production this would send a real email
     print(f"Welcome email sent to {email} for user {username}")
 
 
@@ -30,7 +29,7 @@ def register(user_data: UserCreate, background_tasks: BackgroundTasks, db: Sessi
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
 
-    user = User(
+    user = User(  
         email=user_data.email,
         username=user_data.username,
         hashed_password=hash_password(user_data.password),
@@ -51,4 +50,4 @@ def login(credentials: UserLogin, db: Session = Depends(get_db)):
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
     token = create_access_token({"sub": user.email})
-    return {"access_token": token, "token_type": "bearer"}
+    return {"access_token": token, "token_type": "bearer"} 
