@@ -9,7 +9,7 @@ class DayPlan(SQLModel):
 
 class ItineraryCreate(SQLModel):
     trip_id: int
-    days: List[DayPlan]
+    days: Optional[List[DayPlan]] = None
 
 
 class ItineraryDayRead(SQLModel):

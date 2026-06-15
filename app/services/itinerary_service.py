@@ -3,7 +3,8 @@ from fastapi import HTTPException
 from app.models.itinerary import Itinerary
 from app.models.trip import Trip
 from app.models.user import User
-from app.schemas.itinerary import ItineraryCreate, ItineraryDayRead, ItineraryResponse
+from app.schemas.itinerary import DayPlan, ItineraryCreate, ItineraryDayRead, ItineraryResponse
+from app.services import llm_service
 
 
 def create_itinerary(db: Session, data: ItineraryCreate, current_user: User) -> ItineraryResponse:
@@ -11,7 +12,15 @@ def create_itinerary(db: Session, data: ItineraryCreate, current_user: User) -> 
     if not trip:
         raise HTTPException(status_code=404, detail="Trip not found")
 
-    for day_plan in data.days:
+    if data.days is not None:
+        days = data.days
+        message = "Itinerary created successfully"
+    else:
+        generated = llm_service.generate_itinerary(trip)
+        days = [DayPlan(day=d.day, activities=d.activities) for d in generated.days]
+        message = "Itinerary generated successfully"
+
+    for day_plan in days:
         entry = Itinerary(
             trip_id=data.trip_id,
             day=day_plan.day,
@@ -23,8 +32,8 @@ def create_itinerary(db: Session, data: ItineraryCreate, current_user: User) -> 
 
     return ItineraryResponse(
         trip_id=data.trip_id,
-        itinerary=[ItineraryDayRead(day=d.day, activities=d.activities) for d in data.days],
-        message="Itinerary created successfully",
+        itinerary=[ItineraryDayRead(day=d.day, activities=d.activities) for d in days],
+        message=message,
     )
 
 
